@@ -20,6 +20,21 @@ function render(){
 }
 rating.addEventListener("change",()=>{if(endpoint&&loaded)render()});
 let loaded=false;
-async function refresh(){try{const r=await fetch(endpoint,{cache:"no-store"});if(!r.ok)throw Error();const d=await r.json();if(!d.success||!Array.isArray(d.players))throw Error();players=d.players.filter(p=>typeof p.name==="string"&&typeof p.contact==="string"&&["Email","Text","WhatsApp"].includes(p.method));loaded=true;render();}catch(e){loaded=false;players=[];list.replaceChildren();status.textContent="Live directory temporarily unavailable. Please try again later.";}}
+const form=document.getElementById("partner-form"), formStatus=document.getElementById("partner-form-status");
+form.addEventListener("submit",async e=>{
+ e.preventDefault();
+ const data=Object.fromEntries(new FormData(form));
+ const button=form.querySelector("button");
+ if(button.disabled)return;
+ if(data.method==="Email"?!data.email:!data.mobile){formStatus.textContent="Enter your preferred contact detail.";return;}
+ button.disabled=true;formStatus.textContent="Registering…";
+ try{
+ const r=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"text/plain;charset=UTF-8"},body:JSON.stringify({...data,action:"registerPartner",consent:form.elements.consent.checked})});
+ const d=await r.json();if(!d.success)throw Error(d.message||"Registration failed.");
+ form.reset();formStatus.textContent="Your interest has been registered.";await refresh();
+ }catch(e){formStatus.textContent=e.message||"Registration unavailable. Please try again.";}
+ finally{button.disabled=false;}
+});
+async function refresh(){try{const r=await fetch(endpoint,{cache:"no-store"});if(!r.ok)throw Error();const d=await r.json();if(!d.success||!Array.isArray(d.players))throw Error();players=d.players.filter(p=>typeof p.name==="string"&&typeof p.contact==="string"&&["Email","Text","WhatsApp"].includes(p.method));loaded=true;if(d.registrationEnabled===true){if(form.hidden){form.hidden=false;formStatus.textContent="";}}else{form.hidden=true;formStatus.textContent="Online registration is being connected.";}render();}catch(e){loaded=false;players=[];list.replaceChildren();status.textContent="Live directory temporarily unavailable. Please try again later.";}}
 if(endpoint){status.textContent="Loading players…";refresh();setInterval(refresh,60000);}
 })();
