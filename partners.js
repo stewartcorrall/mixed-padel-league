@@ -1,5 +1,5 @@
 (() => {
-const endpoint = ""; // Set to the separate partner directory Apps Script web app /exec URL.
+const endpoint = "https://script.google.com/macros/s/AKfycby0kugXsy3wyGVvR1j4KtqjRH8XLQwATG1piRGPiH1cF6hMWDPF_JUOjAYpoGTtcVbd-Q/exec"; // Set to the separate partner directory Apps Script web app /exec URL.
 const status = document.getElementById("partner-status"), list = document.getElementById("partner-list"), search = document.getElementById("partner-search"), rating = document.getElementById("partner-rating");
 let players = [];
 function render(){
