@@ -1,11 +1,11 @@
 (() => {
 const endpoint = "https://script.google.com/macros/s/AKfycby0kugXsy3wyGVvR1j4KtqjRH8XLQwATG1piRGPiH1cF6hMWDPF_JUOjAYpoGTtcVbd-Q/exec"; // Set to the separate partner directory Apps Script web app /exec URL.
-const status = document.getElementById("partner-status"), list = document.getElementById("partner-list"), search = document.getElementById("partner-search"), rating = document.getElementById("partner-rating");
+const status = document.getElementById("partner-status"), list = document.getElementById("partner-list"), rating = document.getElementById("partner-rating");
 let players = [];
 function render(){
  list.replaceChildren();
- const q=search.value.trim().toLowerCase(), band=rating.value;
- const matches=players.filter(p=>p.name.toLowerCase().includes(q)&&(!band||(p.rating!==null&&Math.floor(p.rating)===Number(band))));
+ const band=rating.value;
+ const matches=players.filter(p=>(!band||(p.rating!==null&&Math.floor(p.rating)===Number(band))));
  status.textContent=matches.length?matches.length+" player(s) looking for a partner.":players.length?"No players match your filters.":"No consenting players are currently listed.";
  for(const p of matches){
  const card=document.createElement("div");card.className="partner-entry";
@@ -18,7 +18,7 @@ function render(){
  list.append(card);
  }
 }
-search.addEventListener("input",()=>{if(endpoint&&loaded)render()});rating.addEventListener("change",()=>{if(endpoint&&loaded)render()});
+rating.addEventListener("change",()=>{if(endpoint&&loaded)render()});
 let loaded=false;
 async function refresh(){try{const r=await fetch(endpoint,{cache:"no-store"});if(!r.ok)throw Error();const d=await r.json();if(!d.success||!Array.isArray(d.players))throw Error();players=d.players.filter(p=>typeof p.name==="string"&&typeof p.contact==="string"&&["Email","Text","WhatsApp"].includes(p.method));loaded=true;render();}catch(e){loaded=false;players=[];list.replaceChildren();status.textContent="Live directory temporarily unavailable. Please try again later.";}}
 if(endpoint){status.textContent="Loading players…";refresh();setInterval(refresh,60000);}
